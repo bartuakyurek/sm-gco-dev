@@ -6,3 +6,5 @@ dist/*
 */.DS_Store
 *.ini
 /results
+/build-test
+/.vscode
