@@ -22,6 +22,7 @@
     #include <omp.h>
 #endif
 
+
 namespace utils {
 
 void addElement2IntVector(Eigen::VectorXi &vec, int val) {
@@ -484,6 +485,11 @@ int findEdge(const tsl::robin_set<EDG> &ELookup, const EDG &edg) {
 }
 
 namespace std {
+    std::size_t hash<std::tuple<unsigned long, unsigned long>>::operator()(std::tuple<unsigned long, unsigned long> const& key) const noexcept {
+        auto [a, b] = key;
+        return std::min(a, b) + std::max(a, b);
+    }
+
     std::size_t hash<EDG>::operator()(EDG const& edg) const noexcept {
         //size_t idx0hash = std::hash<int>()(edg.idx0);
         //size_t idx1hash = std::hash<int>()(edg.idx1) << 1;
