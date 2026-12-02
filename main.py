@@ -132,8 +132,16 @@ print(f"Features computed in {time.time() - t0:.1f} s, dim = {feat_x.shape[1]}")
 # ----------------------------------------------------------------------------
 feature_difference = np.linalg.norm(feat_x[:, None, :] - feat_y[None, :, :], axis=2)
 
-fx, _ = igl.orient_outward(vx, fx, np.ones_like(fx)[:, 0])
-fy, _ = igl.orient_outward(vy, fy, np.ones_like(fy)[:, 0])
+def orient_outward(v, f):
+    a, b, c = v[f[:, 0]], v[f[:, 1]], v[f[:, 2]]
+    signed_vol = np.einsum("ij,ij->i", a, np.cross(b, c)).sum() / 6.0
+    return f[:, ::-1].copy() if signed_vol < 0 else f
+
+fx = orient_outward(vx, fx)
+fy = orient_outward(vy, fy)
+
+#fx, _ = igl.orient_outward(vx, fx, np.ones_like(fx)[:, 0])
+#fy, _ = igl.orient_outward(vy, fy, np.ones_like(fy)[:, 0])
 
 # ----------------------------------------------------------------------------
 # Run the matching (note: GCOSM takes shape Y first, then X)
