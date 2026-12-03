@@ -3,6 +3,10 @@ Visualize an sm_gco result saved by run_sm_gco.py with polyscope.
 
 Usage:
     python show_matching.py results/spot_surf__spot_surf.npz
+    python show_matching.py results/spot_surf__spot_surf.npz --screenshot
+        (no window; saves results/spot_surf__spot_surf.png)
+    --axes=z,x,y   data axes to show as screen right, up, toward viewer
+                   (default x,y,z; prefix '-' to flip)
 
 Shape X is colored by its vertex positions; shape Y receives those colors
 through the point map, so a good matching shows the same color pattern on both.
@@ -12,7 +16,11 @@ import sys
 import numpy as np
 import polyscope as ps
 
-path = sys.argv[1] if len(sys.argv) > 1 else "results/spot_surf__spot_surf.npz"
+args = sys.argv[1:]
+screenshot = "--screenshot" in args
+axes = next((a.split("=", 1)[1] for a in args if a.startswith("--axes=")), "x,y,z")
+args = [a for a in args if not a.startswith("--")]
+path = args[0] if args else "results/spot_surf__spot_surf.npz"
 d = np.load(path)
 vx, fx, vy, fy = d["vx"], d["fx"], d["vy"], d["fy"]
 point_map = np.asarray(d["point_map"]).astype(int)
@@ -43,6 +51,13 @@ cx = (vx - vx.min(0)) / (np.ptp(vx, axis=0) + 1e-12)
 cy = np.full((len(vy), 3), 0.6)
 cy[idx_y] = cx[idx_x]
 
+# reorient for display (colors and CSV above use the original coordinates)
+def reorient(v):
+    return np.stack([(-1 if a.startswith("-") else 1) * v[:, "xyz".index(a[-1])]
+                     for a in axes.split(",")], axis=1)
+
+vx, vy = reorient(vx), reorient(vy)
+
 # place Y next to X
 offset = np.array([1.5 * np.ptp(vx[:, 0]) + 0.2, 0.0, 0.0])
 vy_shift = vy + offset
@@ -66,4 +81,9 @@ lines = ps.register_curve_network("correspondences", nodes, edges, enabled=False
 lines.add_color_quantity("color", np.vstack([cx[idx_x[sel]]] * 2), defined_on="nodes", enabled=True)
 lines.set_radius(0.002, relative=True)
 
-ps.show()
+if screenshot:
+    png_path = path.rsplit(".", 1)[0] + ".png"
+    ps.screenshot(png_path, transparent_bg=False)
+    print(f"Wrote {png_path}")
+else:
+    ps.show()
