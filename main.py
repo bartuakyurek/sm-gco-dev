@@ -93,22 +93,28 @@ print(f"Shape X: {path_x}\nShape Y: {path_y}")
 # Options (same as the repo example)
 # ----------------------------------------------------------------------------
 opts = TriangleWiseOpts()
-opts.algorithm = 4  # 0 alpha-beta swap, 1 alpha expansion, 4 custom alpha expansion
+opts.algorithm = 5  # 0 alpha-beta swap, 1 alpha expansion, 5 custom alpha expansion
 opts.cost_mode = COST_MODE.MULTIPLE_LABLE_SPACE_GEODIST
-opts.smooth_scale_before_robust = 1.0
-opts.robust_cost = 0
-opts.unary_weight = 1.0
+
 opts.smooth_weight = 10000.0
-opts.set_initial_lables = 4
+opts.unary_weight = 1.0
+opts.smooth_scale_before_robust = 0.1 #1.0
+
+opts.robust_cost = 8 #0
+
 opts.lable_space_cycle_size = 4
 opts.lable_space_angle_thres = np.pi / 3
 opts.lable_space_degenerate = True
-opts.label_order = 4
-opts.membrane_energy_weight = 0.0
-opts.bending_energy_weight = 0.0
-opts.feature_weight = 1.0
-opts.same_label_cost = 0.0
+
+opts.set_initial_lables = 4
+
 opts.glue_solution = True
+
+#opts.label_order = 4
+#opts.membrane_energy_weight = 0.0
+#opts.bending_energy_weight = 0.0
+#opts.feature_weight = 1.0
+#opts.same_label_cost = 0.0
 
 maxiter = -1  # run until converged
 
